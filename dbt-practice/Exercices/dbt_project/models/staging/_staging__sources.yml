@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw # nom logique que tu utiliseras : source('raw', 'raw_drivers')
+    schema:
+      raw # ⚠️ À VÉRIFIER dans Adminer : le schéma où dbt seed a créé les tables
+      #    (souvent 'raw', 'public' ou 'dbt_dev' selon dbt_project.yml)
+    description: "Données brutes d'InDrive chargées par dbt seed"
+
+    tables:
+      - name: raw_drivers
+        description: "Chauffeurs : une ligne par chauffeur"
+
+      - name: raw_vehicles
+        description: "Véhicules : une ligne par véhicule"
+
+      - name: raw_zones
+        description: "Zones géographiques"
+
+      - name: raw_ride_events
+        description: "Événements de course : la seule table qui s'enrichit dans le temps"
+        # Test de fraîcheur : alerte si la donnée la plus récente devient trop vieille
+        loaded_at_field: requested_at # ⚠️ À VÉRIFIER : la colonne date/heure de l'événement
+        freshness:
+          warn_after: { count: 24, period: hour } # warning si > 24 h sans nouvelle donnée
+          error_after: { count: 48, period: hour } # erreur si > 48 h

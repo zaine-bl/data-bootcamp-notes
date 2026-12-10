@@ -1,0 +1,19 @@
+Q4- Le grain de fact_rides est : une ligne = une course (un ride_id). 
+Chaque ligne représente une course unique, effectuée par un chauffeur, 
+d'une zone de départ à une zone d'arrivée, demandée à un instant donné.
+Q5- Le SCD Type 1 suffit pour dim_vehicle et dim_zone car ce sont des référentiels quasi stables : 
+un type de véhicule ou un nom de zone ne change presque jamais, et surtout l'analyse n'a pas 
+besoin de connaître l'ancienne valeur. On peut donc écraser sans conserver d'historique.
+Q6- Un snapshot est le bon outil pour les notes des chauffeurs car la note change dans le temps 
+et son historique a une valeur analytique : on veut pouvoir dire quelle note un chauffeur avait au 
+moment d'une course. Pour dim_vehicle et dim_zone, ce sont des référentiels stables dont l'ancienne 
+valeur n'intéresse personne : un snapshot y ajouterait de la complexité et du stockage sans bénéfice. 
+On réserve le SCD Type 2 (snapshot) aux dimensions qui évoluent et dont l'historique compte.
+Q7- On utilise un LEFT JOIN pour conserver les courses même sans chauffeur ou véhicule correspondant. 
+Ainsi, les lignes orphelines restent dans fact_rides et le test relationships (Partie E) peut les détecter. 
+Un INNER JOIN les supprimerait silencieusement, masquant les problèmes d'intégrité au lieu de les révéler.
+Q10- Les anciennes lignes affichent l'ancienne note. Comme fact_rides est incrémental, dbt run sans --full-refresh 
+ne traite que les nouvelles courses (celles plus récentes que la dernière chargée) grâce au bloc is_incremental(). 
+Les lignes déjà présentes ne sont jamais recalculées, donc elles conservent la note qu'elles avaient au chargement.
+Le seul flag qui corrige ça est --full-refresh : il reconstruit toute la table depuis zéro, et les anciennes
+lignes sont alors rejointes à la version courante du snapshot.
